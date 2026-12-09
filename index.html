@@ -2041,7 +2041,7 @@ function profSheet(){
  openSheet(head('الملف الشخصي')+'<div class="pf"><div class="av2 pfa">'+(t.photo?'<img src="'+t.photo+'" alt="">':AVSVG)+'</div><div class="btns" style="justify-content:center"><button class="btn sm ghost" data-act="avgo">'+ico('cam',16)+' تغيير الصورة</button>'+(t.photo?'<button class="btn sm ghost" data-act="avdel">حذف الصورة</button>':'')+'</div></div>'+
   '<label class="f">الاسم واللقب<input id="pf-n" value="'+esc(t.name||'')+'" autocomplete="off"></label><label class="f">المؤسسة<input id="pf-s" value="'+esc(t.school||'')+'" autocomplete="off"></label>'+
   (window.__auth&&__auth.on()?'<div class="li"><span class="mut">الحساب</span><b dir="ltr">'+esc(__auth.email())+'</b></div>':'')+'<div class="li"><span class="mut">المادة</span><b>'+esc(SN(t.subject||''))+'</b></div><div class="li"><span class="mut">المستويات</span><b>'+(lv.length?lv.map(function(l){return esc(lvShort(l))}).join(' · '):'—')+'</b></div><div class="li"><span class="mut">الأقسام</span><b>'+S.classes.length+'</b></div>'+
-  '<button class="btn block" style="margin-top:14px" data-act="pfsave">حفظ</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="plan">الاشتراك</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">الخصوصية وشروط الاستخدام</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">تسجيل الخروج</button>':''));
+  '<button class="btn block" style="margin-top:14px" data-act="pfsave">حفظ</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">دليل الاستعمال</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">الاشتراك</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">الخصوصية وشروط الاستخدام</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">تسجيل الخروج</button>':''));
 }
 function navHtml(on){
  var n=notes().length,b=function(act,t,ic,lab,cls,x){return '<button'+(cls?' class="'+cls+'"':'')+' data-act="'+act+'"'+(t?' data-t="'+t+'"':'')+'>'+ico(ic,24)+(x||'')+'<span>'+lab+'</span></button>'};
@@ -2599,7 +2599,8 @@ function planSheet(){
  if(pay.baridi||pay.ccp||pay.wa){
   h+='<h3 style="margin:14px 2px 6px">'+L3('طريقة الدفع','How to pay','Comment payer')+'</h3><p class="mut" style="margin:0 0 8px">'+
    L3('حوّل المبلغ ثم أرسل صورة الوصل مع بريد حسابك، ويُفعَّل اشتراكك خلال 24 ساعة.','Transfer the amount, then send the receipt with your account email. Your plan is activated within 24 hours.','Effectuez le virement puis envoyez le reçu avec l’e-mail de votre compte. Activation sous 24 h.')+'</p>';
-  if(pay.baridi)h+='<div class="li"><span>BaridiMob</span><b dir="ltr">'+esc(pay.baridi)+'</b></div>';
+  if(pay.baridi)h+='<div class="li"><span>RIP (CCP / BaridiMob)</span><b dir="ltr">'+esc(pay.baridi)+'</b></div>';
+  if(pay.name)h+='<div class="li"><span>'+L3('الاسم','Name','Nom')+'</span><b dir="ltr">'+esc(pay.name)+'</b></div>';
   if(pay.ccp)h+='<div class="li"><span>CCP</span><b dir="ltr">'+esc(pay.ccp)+'</b></div>';
   if(pay.wa)h+='<a class="btn block" style="margin-top:10px;text-decoration:none;text-align:center" href="https://wa.me/'+encodeURIComponent(String(pay.wa).replace(/\D/g,''))+'?text='+encodeURIComponent(L3('أريد تفعيل اشتراك DZ PROF. بريدي: ','I want to activate DZ PROF. My email: ','Je veux activer DZ PROF. Mon e-mail : ')+em)+'" target="_blank" rel="noopener">'+L3('أرسل الوصل على واتساب','Send the receipt on WhatsApp','Envoyer le reçu sur WhatsApp')+'</a>';
  }else h+='<p class="mut" style="margin:14px 0 0">'+L3('طرق الدفع تُعلن قريباً.','Payment methods will be announced soon.','Les moyens de paiement seront annoncés bientôt.')+'</p>';
@@ -2660,6 +2661,39 @@ ACT.legal=function(){
  openSheet(h+'<p class="mut" style="font-size:12px">'+l.note+'</p>');
 };
 if(window.__auth&&__auth.plan)setTimeout(function(){planLoad()},3000);
+
+var GUIDE=[
+['DZ PROF','تطبيق خاص بالأستاذ يجمع عملك في مكان واحد. يعمل على هاتفك دون إنترنت، وبياناتك تبقى عندك.','An app made for teachers that keeps your work in one place. It works offline on your phone and your data stays with you.','Une application pour les enseignants qui réunit votre travail au même endroit. Elle fonctionne hors ligne et vos données restent chez vous.'],
+['الأقسام والتلاميذ','Classes and students','Classes et élèves','أنشئ أقسامك، واستورد قوائم التلاميذ من ملف الرقمنة بصيغة xlsx أو xls بدل كتابتها.','Create your classes and import student lists from the digitization file (xlsx or xls) instead of typing them.','Créez vos classes et importez les listes d’élèves depuis le fichier de numérisation (xlsx ou xls) au lieu de les saisir.'],
+['الغياب والنقاط','Attendance and grades','Absences et notes','سجّل الغياب بلمسة، وأدخل النقاط بسرعة، ثم صدّرها إلى ملف الرقمنة.','Mark attendance with a tap, enter grades quickly, then export them to the digitization file.','Notez les absences d’un geste, saisissez les notes rapidement, puis exportez-les vers le fichier de numérisation.'],
+['الجدول والدفتر اليومي','Timetable and daily notebook','Emploi du temps et cahier journal','صوّر جدول حصصك ليُقرأ تلقائياً، واكتب ملاحظات كل حصة في دفترك اليومي.','Photograph your timetable to read it automatically, and write notes for each lesson in your daily notebook.','Photographiez votre emploi du temps pour qu’il soit lu automatiquement et notez chaque séance dans votre cahier journal.'],
+['التحضير بالذكاء','Lesson plans with AI','Préparation avec l’IA','اختر الدرس ودع الذكاء يكتب لك مذكرة جاهزة، ثم عدّلها وصدّرها كما تشاء.','Pick the lesson and let AI write a ready lesson plan, then edit and export it as you like.','Choisissez la leçon et laissez l’IA rédiger une fiche prête, puis modifiez-la et exportez-la.'],
+['الفروض ومراجعة الأوراق','Tests and paper review','Devoirs et revue des copies','أنشئ فرضاً أو اختباراً، وصوّر ورقة تلميذ لتحصل على أخطائه ونقاط ضعفه ونصائح المراجعة. الذكاء لا يضع النقطة بدلاً منك.','Create a test or exam, and photograph a student paper to get the mistakes, weak points and revision advice. AI never sets the mark for you.','Créez un devoir ou un examen, et photographiez une copie pour obtenir les erreurs, les points faibles et des conseils. L’IA ne met jamais la note à votre place.'],
+['نسخك محفوظة','Your data is safe','Vos données sont protégées','احفظ نسخة في حسابك بلمسة، وتُحفظ تلقائياً كل يوم، لتسترجعها على أي هاتف.','Save a copy to your account with one tap. It is also saved automatically every day, so you can restore it on any phone.','Enregistrez une copie dans votre compte d’un geste. Elle est aussi sauvegardée chaque jour pour la restaurer sur n’importe quel téléphone.'],
+['مجاني ومدفوع','Free and paid','Gratuit et payant','كل الأدوات الأساسية مجانية دائماً، مع 3 استعمالات للذكاء يومياً. والاشتراك يرفعها إلى 40.','All core tools are always free, with 3 AI uses per day. A subscription raises it to 40.','Les outils de base sont toujours gratuits, avec 3 usages de l’IA par jour. L’abonnement les porte à 40.']
+];
+function gdSlide(i){
+ var g=GUIDE[i],ix=L3(0,1,2),n=GUIDE.length,t,b;
+ if(i===0){t=g[0];b=g[1+ix]}else{t=g[ix];b=g[3+ix]}
+ var dots='';for(var k=0;k<n;k++)dots+='<i style="display:inline-block;width:'+(k===i?20:8)+'px;height:8px;border-radius:4px;margin:0 3px;background:'+(k===i?'var(--g)':'var(--line)')+'"></i>';
+ var last=i===n-1;
+ return head(L3('دليل الاستعمال','User guide','Guide d’utilisation'))+
+  '<div style="text-align:center;padding:18px 6px 8px"><div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--g);color:#fff;font:700 28px var(--fb);display:flex;align-items:center;justify-content:center">'+(i+1)+'</div>'+
+  '<h2 style="margin:0 0 10px">'+esc(t)+'</h2><p style="margin:0;line-height:1.9;font-size:16px">'+esc(b)+'</p></div>'+
+  '<div style="text-align:center;margin:16px 0">'+dots+'</div>'+
+  '<div class="btns" style="display:flex;gap:10px">'+(i>0?'<button class="btn ghost" style="flex:1" data-act="gdgo" data-i="'+(i-1)+'">'+L3('السابق','Back','Retour')+'</button>':'')+
+  '<button class="btn" style="flex:2" data-act="'+(last?'gdend':'gdgo')+'" data-i="'+(i+1)+'">'+(last?L3('ابدأ الاستعمال','Get started','Commencer'):L3('التالي','Next','Suivant'))+'</button></div>'+
+  (last?'':'<button class="btn ghost block" style="margin-top:10px;border:0" data-act="gdend">'+L3('تخطي','Skip','Passer')+'</button>');
+}
+function gdSeen(){try{localStorage.setItem('dz-guide','1')}catch(e){}}
+ACT.guide=function(){gdSeen();openSheet(gdSlide(0))};
+ACT.gdgo=function(d){openSheet(gdSlide(+d.i))};
+ACT.gdend=function(){gdSeen();var x=document.querySelector('#sheet [data-act=close]')||document.querySelector('[data-act=close]');if(x)x.click()};
+setTimeout(function(){try{
+ if(localStorage.getItem('dz-guide')||!S.setup)return;
+ if($('#ov')&&!$('#ov').hidden)return;
+ ACT.guide();
+}catch(e){}},2500);
 /*ENDKEEP*/
 
 document.addEventListener('click',function(e){
@@ -4105,7 +4139,7 @@ function profSheet(){
  openSheet(head('Profile')+'<div class="pf"><div class="av2 pfa">'+(t.photo?'<img src="'+t.photo+'" alt="">':AVSVG)+'</div><div class="btns" style="justify-content:center"><button class="btn sm ghost" data-act="avgo">'+ico('cam',16)+' Change photo</button>'+(t.photo?'<button class="btn sm ghost" data-act="avdel">Remove photo</button>':'')+'</div></div>'+
   '<label class="f">Full name<input id="pf-n" value="'+esc(t.name||'')+'" autocomplete="off"></label><label class="f">School<input id="pf-s" value="'+esc(t.school||'')+'" autocomplete="off"></label>'+
   (window.__auth&&__auth.on()?'<div class="li"><span class="mut">Account</span><b dir="ltr">'+esc(__auth.email())+'</b></div>':'')+'<div class="li"><span class="mut">Subject</span><b>'+esc(SN(t.subject||''))+'</b></div><div class="li"><span class="mut">Levels</span><b>'+(lv.length?lv.map(function(l){return esc(lvShort(l))}).join(' · '):'—')+'</b></div><div class="li"><span class="mut">Main navigation</span><b>'+S.classes.length+'</b></div>'+
-  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Save</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="plan">Subscription</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Privacy and terms</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Sign out</button>':''));
+  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Save</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">User guide</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">Subscription</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Privacy and terms</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Sign out</button>':''));
 }
 function navHtml(on){
  var n=notes().length,b=function(act,t,ic,lab,cls,x){return '<button'+(cls?' class="'+cls+'"':'')+' data-act="'+act+'"'+(t?' data-t="'+t+'"':'')+'>'+ico(ic,24)+(x||'')+'<span>'+lab+'</span></button>'};
@@ -4663,7 +4697,8 @@ function planSheet(){
  if(pay.baridi||pay.ccp||pay.wa){
   h+='<h3 style="margin:14px 2px 6px">'+L3('طريقة الدفع','How to pay','Comment payer')+'</h3><p class="mut" style="margin:0 0 8px">'+
    L3('حوّل المبلغ ثم أرسل صورة الوصل مع بريد حسابك، ويُفعَّل اشتراكك خلال 24 ساعة.','Transfer the amount, then send the receipt with your account email. Your plan is activated within 24 hours.','Effectuez le virement puis envoyez le reçu avec l’e-mail de votre compte. Activation sous 24 h.')+'</p>';
-  if(pay.baridi)h+='<div class="li"><span>BaridiMob</span><b dir="ltr">'+esc(pay.baridi)+'</b></div>';
+  if(pay.baridi)h+='<div class="li"><span>RIP (CCP / BaridiMob)</span><b dir="ltr">'+esc(pay.baridi)+'</b></div>';
+  if(pay.name)h+='<div class="li"><span>'+L3('الاسم','Name','Nom')+'</span><b dir="ltr">'+esc(pay.name)+'</b></div>';
   if(pay.ccp)h+='<div class="li"><span>CCP</span><b dir="ltr">'+esc(pay.ccp)+'</b></div>';
   if(pay.wa)h+='<a class="btn block" style="margin-top:10px;text-decoration:none;text-align:center" href="https://wa.me/'+encodeURIComponent(String(pay.wa).replace(/\D/g,''))+'?text='+encodeURIComponent(L3('أريد تفعيل اشتراك DZ PROF. بريدي: ','I want to activate DZ PROF. My email: ','Je veux activer DZ PROF. Mon e-mail : ')+em)+'" target="_blank" rel="noopener">'+L3('أرسل الوصل على واتساب','Send the receipt on WhatsApp','Envoyer le reçu sur WhatsApp')+'</a>';
  }else h+='<p class="mut" style="margin:14px 0 0">'+L3('طرق الدفع تُعلن قريباً.','Payment methods will be announced soon.','Les moyens de paiement seront annoncés bientôt.')+'</p>';
@@ -4724,6 +4759,39 @@ ACT.legal=function(){
  openSheet(h+'<p class="mut" style="font-size:12px">'+l.note+'</p>');
 };
 if(window.__auth&&__auth.plan)setTimeout(function(){planLoad()},3000);
+
+var GUIDE=[
+['DZ PROF','تطبيق خاص بالأستاذ يجمع عملك في مكان واحد. يعمل على هاتفك دون إنترنت، وبياناتك تبقى عندك.','An app made for teachers that keeps your work in one place. It works offline on your phone and your data stays with you.','Une application pour les enseignants qui réunit votre travail au même endroit. Elle fonctionne hors ligne et vos données restent chez vous.'],
+['الأقسام والتلاميذ','Classes and students','Classes et élèves','أنشئ أقسامك، واستورد قوائم التلاميذ من ملف الرقمنة بصيغة xlsx أو xls بدل كتابتها.','Create your classes and import student lists from the digitization file (xlsx or xls) instead of typing them.','Créez vos classes et importez les listes d’élèves depuis le fichier de numérisation (xlsx ou xls) au lieu de les saisir.'],
+['الغياب والنقاط','Attendance and grades','Absences et notes','سجّل الغياب بلمسة، وأدخل النقاط بسرعة، ثم صدّرها إلى ملف الرقمنة.','Mark attendance with a tap, enter grades quickly, then export them to the digitization file.','Notez les absences d’un geste, saisissez les notes rapidement, puis exportez-les vers le fichier de numérisation.'],
+['الجدول والدفتر اليومي','Timetable and daily notebook','Emploi du temps et cahier journal','صوّر جدول حصصك ليُقرأ تلقائياً، واكتب ملاحظات كل حصة في دفترك اليومي.','Photograph your timetable to read it automatically, and write notes for each lesson in your daily notebook.','Photographiez votre emploi du temps pour qu’il soit lu automatiquement et notez chaque séance dans votre cahier journal.'],
+['التحضير بالذكاء','Lesson plans with AI','Préparation avec l’IA','اختر الدرس ودع الذكاء يكتب لك مذكرة جاهزة، ثم عدّلها وصدّرها كما تشاء.','Pick the lesson and let AI write a ready lesson plan, then edit and export it as you like.','Choisissez la leçon et laissez l’IA rédiger une fiche prête, puis modifiez-la et exportez-la.'],
+['الفروض ومراجعة الأوراق','Tests and paper review','Devoirs et revue des copies','أنشئ فرضاً أو اختباراً، وصوّر ورقة تلميذ لتحصل على أخطائه ونقاط ضعفه ونصائح المراجعة. الذكاء لا يضع النقطة بدلاً منك.','Create a test or exam, and photograph a student paper to get the mistakes, weak points and revision advice. AI never sets the mark for you.','Créez un devoir ou un examen, et photographiez une copie pour obtenir les erreurs, les points faibles et des conseils. L’IA ne met jamais la note à votre place.'],
+['نسخك محفوظة','Your data is safe','Vos données sont protégées','احفظ نسخة في حسابك بلمسة، وتُحفظ تلقائياً كل يوم، لتسترجعها على أي هاتف.','Save a copy to your account with one tap. It is also saved automatically every day, so you can restore it on any phone.','Enregistrez une copie dans votre compte d’un geste. Elle est aussi sauvegardée chaque jour pour la restaurer sur n’importe quel téléphone.'],
+['مجاني ومدفوع','Free and paid','Gratuit et payant','كل الأدوات الأساسية مجانية دائماً، مع 3 استعمالات للذكاء يومياً. والاشتراك يرفعها إلى 40.','All core tools are always free, with 3 AI uses per day. A subscription raises it to 40.','Les outils de base sont toujours gratuits, avec 3 usages de l’IA par jour. L’abonnement les porte à 40.']
+];
+function gdSlide(i){
+ var g=GUIDE[i],ix=L3(0,1,2),n=GUIDE.length,t,b;
+ if(i===0){t=g[0];b=g[1+ix]}else{t=g[ix];b=g[3+ix]}
+ var dots='';for(var k=0;k<n;k++)dots+='<i style="display:inline-block;width:'+(k===i?20:8)+'px;height:8px;border-radius:4px;margin:0 3px;background:'+(k===i?'var(--g)':'var(--line)')+'"></i>';
+ var last=i===n-1;
+ return head(L3('دليل الاستعمال','User guide','Guide d’utilisation'))+
+  '<div style="text-align:center;padding:18px 6px 8px"><div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--g);color:#fff;font:700 28px var(--fb);display:flex;align-items:center;justify-content:center">'+(i+1)+'</div>'+
+  '<h2 style="margin:0 0 10px">'+esc(t)+'</h2><p style="margin:0;line-height:1.9;font-size:16px">'+esc(b)+'</p></div>'+
+  '<div style="text-align:center;margin:16px 0">'+dots+'</div>'+
+  '<div class="btns" style="display:flex;gap:10px">'+(i>0?'<button class="btn ghost" style="flex:1" data-act="gdgo" data-i="'+(i-1)+'">'+L3('السابق','Back','Retour')+'</button>':'')+
+  '<button class="btn" style="flex:2" data-act="'+(last?'gdend':'gdgo')+'" data-i="'+(i+1)+'">'+(last?L3('ابدأ الاستعمال','Get started','Commencer'):L3('التالي','Next','Suivant'))+'</button></div>'+
+  (last?'':'<button class="btn ghost block" style="margin-top:10px;border:0" data-act="gdend">'+L3('تخطي','Skip','Passer')+'</button>');
+}
+function gdSeen(){try{localStorage.setItem('dz-guide','1')}catch(e){}}
+ACT.guide=function(){gdSeen();openSheet(gdSlide(0))};
+ACT.gdgo=function(d){openSheet(gdSlide(+d.i))};
+ACT.gdend=function(){gdSeen();var x=document.querySelector('#sheet [data-act=close]')||document.querySelector('[data-act=close]');if(x)x.click()};
+setTimeout(function(){try{
+ if(localStorage.getItem('dz-guide')||!S.setup)return;
+ if($('#ov')&&!$('#ov').hidden)return;
+ ACT.guide();
+}catch(e){}},2500);
 /*ENDKEEP*/
 
 document.addEventListener('click',function(e){
@@ -6169,7 +6237,7 @@ function profSheet(){
  openSheet(head('Profil')+'<div class="pf"><div class="av2 pfa">'+(t.photo?'<img src="'+t.photo+'" alt="">':AVSVG)+'</div><div class="btns" style="justify-content:center"><button class="btn sm ghost" data-act="avgo">'+ico('cam',16)+' Changer la photo</button>'+(t.photo?'<button class="btn sm ghost" data-act="avdel">Supprimer la photo</button>':'')+'</div></div>'+
   '<label class="f">Nom et prénom<input id="pf-n" value="'+esc(t.name||'')+'" autocomplete="off"></label><label class="f">Établissement<input id="pf-s" value="'+esc(t.school||'')+'" autocomplete="off"></label>'+
   (window.__auth&&__auth.on()?'<div class="li"><span class="mut">Compte</span><b dir="ltr">'+esc(__auth.email())+'</b></div>':'')+'<div class="li"><span class="mut">Matière</span><b>'+esc(SN(t.subject||''))+'</b></div><div class="li"><span class="mut">Niveaux</span><b>'+(lv.length?lv.map(function(l){return esc(lvShort(l))}).join(' · '):'—')+'</b></div><div class="li"><span class="mut">Navigation principale</span><b>'+S.classes.length+'</b></div>'+
-  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Enregistrer</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="plan">Abonnement</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Confidentialité et conditions</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Se déconnecter</button>':''));
+  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Enregistrer</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">Guide d’utilisation</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">Abonnement</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Confidentialité et conditions</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Se déconnecter</button>':''));
 }
 function navHtml(on){
  var n=notes().length,b=function(act,t,ic,lab,cls,x){return '<button'+(cls?' class="'+cls+'"':'')+' data-act="'+act+'"'+(t?' data-t="'+t+'"':'')+'>'+ico(ic,24)+(x||'')+'<span>'+lab+'</span></button>'};
@@ -6727,7 +6795,8 @@ function planSheet(){
  if(pay.baridi||pay.ccp||pay.wa){
   h+='<h3 style="margin:14px 2px 6px">'+L3('طريقة الدفع','How to pay','Comment payer')+'</h3><p class="mut" style="margin:0 0 8px">'+
    L3('حوّل المبلغ ثم أرسل صورة الوصل مع بريد حسابك، ويُفعَّل اشتراكك خلال 24 ساعة.','Transfer the amount, then send the receipt with your account email. Your plan is activated within 24 hours.','Effectuez le virement puis envoyez le reçu avec l’e-mail de votre compte. Activation sous 24 h.')+'</p>';
-  if(pay.baridi)h+='<div class="li"><span>BaridiMob</span><b dir="ltr">'+esc(pay.baridi)+'</b></div>';
+  if(pay.baridi)h+='<div class="li"><span>RIP (CCP / BaridiMob)</span><b dir="ltr">'+esc(pay.baridi)+'</b></div>';
+  if(pay.name)h+='<div class="li"><span>'+L3('الاسم','Name','Nom')+'</span><b dir="ltr">'+esc(pay.name)+'</b></div>';
   if(pay.ccp)h+='<div class="li"><span>CCP</span><b dir="ltr">'+esc(pay.ccp)+'</b></div>';
   if(pay.wa)h+='<a class="btn block" style="margin-top:10px;text-decoration:none;text-align:center" href="https://wa.me/'+encodeURIComponent(String(pay.wa).replace(/\D/g,''))+'?text='+encodeURIComponent(L3('أريد تفعيل اشتراك DZ PROF. بريدي: ','I want to activate DZ PROF. My email: ','Je veux activer DZ PROF. Mon e-mail : ')+em)+'" target="_blank" rel="noopener">'+L3('أرسل الوصل على واتساب','Send the receipt on WhatsApp','Envoyer le reçu sur WhatsApp')+'</a>';
  }else h+='<p class="mut" style="margin:14px 0 0">'+L3('طرق الدفع تُعلن قريباً.','Payment methods will be announced soon.','Les moyens de paiement seront annoncés bientôt.')+'</p>';
@@ -6788,6 +6857,39 @@ ACT.legal=function(){
  openSheet(h+'<p class="mut" style="font-size:12px">'+l.note+'</p>');
 };
 if(window.__auth&&__auth.plan)setTimeout(function(){planLoad()},3000);
+
+var GUIDE=[
+['DZ PROF','تطبيق خاص بالأستاذ يجمع عملك في مكان واحد. يعمل على هاتفك دون إنترنت، وبياناتك تبقى عندك.','An app made for teachers that keeps your work in one place. It works offline on your phone and your data stays with you.','Une application pour les enseignants qui réunit votre travail au même endroit. Elle fonctionne hors ligne et vos données restent chez vous.'],
+['الأقسام والتلاميذ','Classes and students','Classes et élèves','أنشئ أقسامك، واستورد قوائم التلاميذ من ملف الرقمنة بصيغة xlsx أو xls بدل كتابتها.','Create your classes and import student lists from the digitization file (xlsx or xls) instead of typing them.','Créez vos classes et importez les listes d’élèves depuis le fichier de numérisation (xlsx ou xls) au lieu de les saisir.'],
+['الغياب والنقاط','Attendance and grades','Absences et notes','سجّل الغياب بلمسة، وأدخل النقاط بسرعة، ثم صدّرها إلى ملف الرقمنة.','Mark attendance with a tap, enter grades quickly, then export them to the digitization file.','Notez les absences d’un geste, saisissez les notes rapidement, puis exportez-les vers le fichier de numérisation.'],
+['الجدول والدفتر اليومي','Timetable and daily notebook','Emploi du temps et cahier journal','صوّر جدول حصصك ليُقرأ تلقائياً، واكتب ملاحظات كل حصة في دفترك اليومي.','Photograph your timetable to read it automatically, and write notes for each lesson in your daily notebook.','Photographiez votre emploi du temps pour qu’il soit lu automatiquement et notez chaque séance dans votre cahier journal.'],
+['التحضير بالذكاء','Lesson plans with AI','Préparation avec l’IA','اختر الدرس ودع الذكاء يكتب لك مذكرة جاهزة، ثم عدّلها وصدّرها كما تشاء.','Pick the lesson and let AI write a ready lesson plan, then edit and export it as you like.','Choisissez la leçon et laissez l’IA rédiger une fiche prête, puis modifiez-la et exportez-la.'],
+['الفروض ومراجعة الأوراق','Tests and paper review','Devoirs et revue des copies','أنشئ فرضاً أو اختباراً، وصوّر ورقة تلميذ لتحصل على أخطائه ونقاط ضعفه ونصائح المراجعة. الذكاء لا يضع النقطة بدلاً منك.','Create a test or exam, and photograph a student paper to get the mistakes, weak points and revision advice. AI never sets the mark for you.','Créez un devoir ou un examen, et photographiez une copie pour obtenir les erreurs, les points faibles et des conseils. L’IA ne met jamais la note à votre place.'],
+['نسخك محفوظة','Your data is safe','Vos données sont protégées','احفظ نسخة في حسابك بلمسة، وتُحفظ تلقائياً كل يوم، لتسترجعها على أي هاتف.','Save a copy to your account with one tap. It is also saved automatically every day, so you can restore it on any phone.','Enregistrez une copie dans votre compte d’un geste. Elle est aussi sauvegardée chaque jour pour la restaurer sur n’importe quel téléphone.'],
+['مجاني ومدفوع','Free and paid','Gratuit et payant','كل الأدوات الأساسية مجانية دائماً، مع 3 استعمالات للذكاء يومياً. والاشتراك يرفعها إلى 40.','All core tools are always free, with 3 AI uses per day. A subscription raises it to 40.','Les outils de base sont toujours gratuits, avec 3 usages de l’IA par jour. L’abonnement les porte à 40.']
+];
+function gdSlide(i){
+ var g=GUIDE[i],ix=L3(0,1,2),n=GUIDE.length,t,b;
+ if(i===0){t=g[0];b=g[1+ix]}else{t=g[ix];b=g[3+ix]}
+ var dots='';for(var k=0;k<n;k++)dots+='<i style="display:inline-block;width:'+(k===i?20:8)+'px;height:8px;border-radius:4px;margin:0 3px;background:'+(k===i?'var(--g)':'var(--line)')+'"></i>';
+ var last=i===n-1;
+ return head(L3('دليل الاستعمال','User guide','Guide d’utilisation'))+
+  '<div style="text-align:center;padding:18px 6px 8px"><div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--g);color:#fff;font:700 28px var(--fb);display:flex;align-items:center;justify-content:center">'+(i+1)+'</div>'+
+  '<h2 style="margin:0 0 10px">'+esc(t)+'</h2><p style="margin:0;line-height:1.9;font-size:16px">'+esc(b)+'</p></div>'+
+  '<div style="text-align:center;margin:16px 0">'+dots+'</div>'+
+  '<div class="btns" style="display:flex;gap:10px">'+(i>0?'<button class="btn ghost" style="flex:1" data-act="gdgo" data-i="'+(i-1)+'">'+L3('السابق','Back','Retour')+'</button>':'')+
+  '<button class="btn" style="flex:2" data-act="'+(last?'gdend':'gdgo')+'" data-i="'+(i+1)+'">'+(last?L3('ابدأ الاستعمال','Get started','Commencer'):L3('التالي','Next','Suivant'))+'</button></div>'+
+  (last?'':'<button class="btn ghost block" style="margin-top:10px;border:0" data-act="gdend">'+L3('تخطي','Skip','Passer')+'</button>');
+}
+function gdSeen(){try{localStorage.setItem('dz-guide','1')}catch(e){}}
+ACT.guide=function(){gdSeen();openSheet(gdSlide(0))};
+ACT.gdgo=function(d){openSheet(gdSlide(+d.i))};
+ACT.gdend=function(){gdSeen();var x=document.querySelector('#sheet [data-act=close]')||document.querySelector('[data-act=close]');if(x)x.click()};
+setTimeout(function(){try{
+ if(localStorage.getItem('dz-guide')||!S.setup)return;
+ if($('#ov')&&!$('#ov').hidden)return;
+ ACT.guide();
+}catch(e){}},2500);
 /*ENDKEEP*/
 
 document.addEventListener('click',function(e){
@@ -6838,7 +6940,7 @@ initCloud();
 /* ===== DZ PROF · تسجيل الدخول (Firebase REST) ===== */
 (function(){
 'use strict';
-var CFG={"url": "https://jnaxswxnpzsdwuoxzonw.supabase.co", "key": "sb_publishable_Fqp2c8RMl5DEf_9jW7Q-Zw_jYgsHAZq", "owners": ["aladdinhamdi7@gmail.com"], "fn": "super-service"};
+var CFG={"url": "https://jnaxswxnpzsdwuoxzonw.supabase.co", "key": "sb_publishable_Fqp2c8RMl5DEf_9jW7Q-Zw_jYgsHAZq", "owners": ["aladdinhamdi7@gmail.com"], "fn": "super-service", "pay": {"baridi": "00799999002072269891", "name": "HAMDI ALAA EDDINE", "wa": "+213669203569"}, "contact": "Aladdinhamdi7@gmail.com", "prices": {"m": 300, "q": 750, "y": 2000}};
 var PREVIEW=!!(window.claude&&window.claude.use);
 var KS='dz-auth',KO='dz-owner',KM='dz-mock',KD='dafter-v1';
 var SUBJ=['اللغة العربية','الرياضيات','العلوم الفيزيائية والتكنولوجيا','علوم الطبيعة والحياة','التاريخ والجغرافيا','اللغة الإنجليزية','اللغة الفرنسية','الإعلام الآلي','التربية البدنية والرياضية','التربية التشكيلية','التربية الإسلامية','التربية المدنية','التربية الموسيقية','اللغة الأمازيغية'];
