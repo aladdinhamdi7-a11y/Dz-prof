@@ -2041,7 +2041,7 @@ function profSheet(){
  openSheet(head('الملف الشخصي')+'<div class="pf"><div class="av2 pfa">'+(t.photo?'<img src="'+t.photo+'" alt="">':AVSVG)+'</div><div class="btns" style="justify-content:center"><button class="btn sm ghost" data-act="avgo">'+ico('cam',16)+' تغيير الصورة</button>'+(t.photo?'<button class="btn sm ghost" data-act="avdel">حذف الصورة</button>':'')+'</div></div>'+
   '<label class="f">الاسم واللقب<input id="pf-n" value="'+esc(t.name||'')+'" autocomplete="off"></label><label class="f">المؤسسة<input id="pf-s" value="'+esc(t.school||'')+'" autocomplete="off"></label>'+
   (window.__auth&&__auth.on()?'<div class="li"><span class="mut">الحساب</span><b dir="ltr">'+esc(__auth.email())+'</b></div>':'')+'<div class="li"><span class="mut">المادة</span><b>'+esc(SN(t.subject||''))+'</b></div><div class="li"><span class="mut">المستويات</span><b>'+(lv.length?lv.map(function(l){return esc(lvShort(l))}).join(' · '):'—')+'</b></div><div class="li"><span class="mut">الأقسام</span><b>'+S.classes.length+'</b></div>'+
-  '<button class="btn block" style="margin-top:14px" data-act="pfsave">حفظ</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">دليل الاستعمال</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">الاشتراك</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">الخصوصية وشروط الاستخدام</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">تسجيل الخروج</button>':''));
+  '<button class="btn block" style="margin-top:14px" data-act="pfsave">حفظ</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">دليل الاستعمال</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">الاشتراك</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">الخصوصية وشروط الاستخدام</button>'+adminBtn()+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">تسجيل الخروج</button>':''));
 }
 function navHtml(on){
  var n=notes().length,b=function(act,t,ic,lab,cls,x){return '<button'+(cls?' class="'+cls+'"':'')+' data-act="'+act+'"'+(t?' data-t="'+t+'"':'')+'>'+ico(ic,24)+(x||'')+'<span>'+lab+'</span></button>'};
@@ -2571,6 +2571,7 @@ ACT.cloudload=async function(d,btn){
 };
 setTimeout(function(){try{
  if(!window.__auth||!__auth.cloudSave||!S.classes||!S.classes.length)return;
+ if(typeof isPro==='function'&&!isPro())return;
  if(cbAt().slice(0,10)===new Date().toISOString().slice(0,10))return;
  __auth.cloudSave({app:'dzprof',at:today(),data:S}).then(function(){cbAt(new Date().toISOString())}).catch(function(){});
 }catch(e){}},6000);
@@ -2584,17 +2585,24 @@ function planLoad(cb){
  __auth.plan().then(function(r){PLAN.loaded=true;PLAN.until=(r&&r.until)||'';PLAN.pro=!!(PLAN.until&&PLAN.until>=new Date().toISOString().slice(0,10));cb&&cb()}).catch(function(){PLAN.loaded=true;cb&&cb()});
 }
 function planSheet(){
- var cfg=planCfg(),pr=cfg.prices||{m:300,q:750,y:2000},pay=cfg.pay||{},cur=L3('د.ج','DZD','DA');
+ var cfg=planCfg(),pr=cfg.prices||{m:600,q:1500,y:4000},pay=cfg.pay||{},cur=L3('د.ج','DZD','DA');
  var st=PLAN.pro?L3('اشتراك نشط حتى ','Active until ','Actif jusqu’au ')+PLAN.until:L3('خطة مجانية','Free plan','Formule gratuite');
+ var li=function(x){return '<div class="li"><span>'+x+'</span><b>✓</b></div>'};
  var h=head(L3('الاشتراك','Subscription','Abonnement'))+
  '<div class="card" style="margin:0 0 12px"><b>'+esc(st)+'</b></div>'+
- '<h3 style="margin:8px 2px">'+L3('مجاني دائماً','Always free','Toujours gratuit')+'</h3>'+
- '<p class="mut" style="margin:0 0 12px">'+L3('الأقسام والتلاميذ والغياب والنقاط والجدول والدفتر اليومي والنسخ الاحتياطي، مع 3 استعمالات للذكاء يومياً.','Classes, students, attendance, grades, timetable, daily notebook and backups, plus 3 AI uses per day.','Classes, élèves, absences, notes, emploi du temps, cahier journal et sauvegardes, avec 3 usages de l’IA par jour.')+'</p>'+
- '<h3 style="margin:8px 2px">'+L3('الاشتراك المدفوع','Paid plan','Formule payante')+'</h3>'+
- '<p class="mut" style="margin:0 0 8px">'+L3('الذكاء حتى 40 مرة يومياً: المذكرات ومراجعة أوراق التلاميذ وغيرها.','Up to 40 AI uses per day: lesson plans, student paper review and more.','Jusqu’à 40 usages de l’IA par jour : fiches de préparation, revue des copies et plus.')+'</p>'+
+ '<h3 style="margin:8px 2px">'+L3('مجاني','Free','Gratuit')+'</h3>'+
+ '<p class="mut" style="margin:0 0 12px">'+L3('الأقسام والتلاميذ والغياب والنقاط والجدول والدفتر اليومي، مع استعمال واحد للذكاء يومياً.','Classes, students, attendance, grades, timetable and daily notebook, plus 1 AI use per day.','Classes, élèves, absences, notes, emploi du temps et cahier journal, avec 1 usage de l’IA par jour.')+'</p>'+
+ '<h3 style="margin:8px 2px">'+L3('الاشتراك المدفوع يضيف','Paid plan adds','La formule payante ajoute')+'</h3>'+
+ li(L3('الذكاء حتى 40 مرة يومياً (المذكرات والتمارين)','Up to 40 AI uses a day (lesson plans, exercises)','Jusqu’à 40 usages de l’IA par jour'))+
+ li(L3('مراجعة أوراق التلاميذ بالصورة','Student paper review from photos','Revue des copies par photo'))+
+ li(L3('استيراد وتعبئة ملف الرقمنة (xls / xlsx)','Import and fill the digital-platform file','Import et remplissage du fichier numérique'))+
+ li(L3('تحليل النتائج والإدخال السريع','Results analysis and quick entry','Analyse des résultats et saisie rapide'))+
+ li(L3('قراءة قوائم التلاميذ من الصور','Read student lists from photos','Lecture des listes d’élèves par photo'))+
+ li(L3('نسخ احتياطي سحابي تلقائي يومي واسترجاع','Daily automatic cloud backup and restore','Sauvegarde cloud quotidienne et restauration'))+
+ '<div style="height:8px"></div>'+
  '<div class="li"><span>'+L3('شهر','1 month','1 mois')+'</span><b>'+pr.m+' '+cur+'</b></div>'+
  '<div class="li"><span>'+L3('3 أشهر','3 months','3 mois')+'</span><b>'+pr.q+' '+cur+'</b></div>'+
- '<div class="li"><span>'+L3('سنة','1 year','1 an')+'</span><b>'+pr.y+' '+cur+'</b></div>';
+ '<div class="li"><span>'+L3('سنة (الأوفر)','1 year (best value)','1 an (le plus avantageux)')+'</span><b>'+pr.y+' '+cur+'</b></div>';
  var em=(window.__auth&&__auth.on&&__auth.on())?__auth.email():'';
  if(pay.baridi||pay.ccp||pay.wa){
   h+='<h3 style="margin:14px 2px 6px">'+L3('طريقة الدفع','How to pay','Comment payer')+'</h3><p class="mut" style="margin:0 0 8px">'+
@@ -2694,6 +2702,49 @@ setTimeout(function(){try{
  if($('#ov')&&!$('#ov').hidden)return;
  ACT.guide();
 }catch(e){}},2500);
+
+/* ---- paywall ---- */
+function isPro(){if(!window.__auth||!__auth.on||!__auth.on()||(__auth.preview&&__auth.preview()))return true;if(__auth.owner&&__auth.owner())return true;return PLAN.pro}
+function paywall(){planSheet();planLoad(function(){if($('#sheet')&&$('#sheet').textContent.indexOf(L3('الاشتراك الم','Paid plan','La formule payante'))>=0)planSheet()})}
+function gate(fn){return function(){var a=arguments,t=this;
+ if(PLAN.loaded||isPro()){if(isPro())return fn.apply(t,a);toast(L3('هذه الميزة ضمن الاشتراك المدفوع','This feature is part of the paid plan','Cette fonction fait partie de la formule payante'));return paywall()}
+ planLoad(function(){if(isPro())fn.apply(t,a);else{toast(L3('هذه الميزة ضمن الاشتراك المدفوع','This feature is part of the paid plan','Cette fonction fait partie de la formule payante'));paywall()}})}}
+setTimeout(function(){['review','dzimp','dzexp','dzan','qe','spcam','spgal','cloudsave','cloudload'].forEach(function(k){if(typeof ACT[k]==='function'&&!ACT[k].__g){var f=gate(ACT[k]);f.__g=1;ACT[k]=f}})},0);
+/* ---- owner panel ---- */
+var AD={q:'',days:30,st:null,rows:[],err:''};
+function adminBtn(){return (window.__auth&&__auth.owner&&__auth.owner())?'<button class="btn block" style="margin-top:10px" data-act="admin">'+L3('لوحة المشرف','Admin panel','Panneau admin')+'</button>':''}
+function adminDraw(){
+ var rows=AD.rows||[],t=AD.st||{};
+ var h=head(L3('لوحة المشرف','Admin panel','Panneau admin'));
+ if(AD.err)h+='<div class="card" style="margin:0 0 10px"><b>'+esc(AD.err)+'</b></div>';
+ h+='<div class="li"><span>'+L3('المستخدمون','Users','Utilisateurs')+'</span><b>'+(t.users==null?'…':t.users)+'</b></div>'+
+ '<div class="li"><span>'+L3('مشتركون نشطون','Active subscribers','Abonnés actifs')+'</span><b>'+(t.pro==null?'…':t.pro)+'</b></div>'+
+ '<div class="li"><span>'+L3('جدد هذا الأسبوع','New this week','Nouveaux (7 j)')+'</span><b>'+(t.new7==null?'…':t.new7)+'</b></div>'+
+ '<div class="li"><span>'+L3('ينتهي اشتراكهم خلال 7 أيام','Expiring in 7 days','Expirent sous 7 j')+'</span><b>'+(t.soon==null?'…':t.soon)+'</b></div>'+
+ '<h3 style="margin:14px 2px 6px">'+L3('تفعيل اشتراك','Activate a plan','Activer un abonnement')+'</h3>'+
+ '<label class="f"><input id="ad-em" type="email" dir="ltr" placeholder="email@example.com" value="'+esc(AD.em||'')+'"></label>'+
+ '<div class="btns" style="margin:8px 0">'+[[30,L3('شهر','1 mo','1 mois')],[90,L3('3 أشهر','3 mo','3 mois')],[365,L3('سنة','1 yr','1 an')]].map(function(a){return '<button class="btn sm '+(AD.days===a[0]?'':'ghost')+'" data-act="addays" data-d="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div>'+
+ '<button class="btn block" data-act="adgrant">'+L3('تفعيل / تمديد','Activate / extend','Activer / prolonger')+'</button>'+
+ '<button class="btn ghost block" style="margin-top:8px" data-act="adrevoke">'+L3('إلغاء الاشتراك','Cancel plan','Annuler')+'</button>'+
+ '<h3 style="margin:14px 2px 6px">'+L3('المستخدمون','Users','Utilisateurs')+'</h3>'+
+ '<label class="f"><input id="ad-q" type="search" dir="ltr" placeholder="'+L3('بحث بالبريد','Search email','Rechercher')+'" value="'+esc(AD.q)+'"></label>'+
+ '<button class="btn ghost block" style="margin:8px 0" data-act="adfind">'+L3('بحث','Search','Chercher')+'</button>';
+ rows.forEach(function(r){var on=r.until&&r.until>=new Date().toISOString().slice(0,10);
+  h+='<button class="li" data-act="adpick" data-e="'+esc(r.email)+'" style="width:100%;text-align:start"><span dir="ltr">'+esc(r.email)+'</span><b>'+(on?'✓ '+r.until:'—')+'</b></button>'});
+ if(!rows.length)h+='<p class="mut">'+L3('لا نتائج','No results','Aucun résultat')+'</p>';
+ openSheet(h);
+}
+function adminErr(e){AD.err=e&&e.code==='sql'?L3('شغّل ملف admin.sql في Supabase أولاً','Run admin.sql in Supabase first','Exécutez admin.sql dans Supabase'):L3('تعذّر الاتصال أو ليس لديك صلاحية','Network error or no permission','Erreur réseau ou accès refusé');adminDraw()}
+function adminLoad(){AD.err='';__auth.rpc('admin_stats').then(function(x){AD.st=x;adminDraw()}).catch(adminErr);__auth.rpc('admin_list',{p_q:AD.q}).then(function(r){AD.rows=r||[];adminDraw()}).catch(adminErr)}
+function adminKeep(){var e=$('#ad-em'),q=$('#ad-q');if(e)AD.em=e.value.trim();if(q)AD.q=q.value.trim()}
+ACT.admin=function(){if(!(window.__auth&&__auth.owner&&__auth.owner()))return;AD.st=null;AD.rows=[];adminDraw();adminLoad()};
+ACT.addays=function(d,b){adminKeep();AD.days=+b.getAttribute('data-d');adminDraw()};
+ACT.adpick=function(d,b){adminKeep();AD.em=b.getAttribute('data-e');adminDraw()};
+ACT.adfind=function(){adminKeep();adminLoad()};
+ACT.adgrant=function(){adminKeep();if(!AD.em)return toast(L3('اكتب البريد','Enter an email','Saisissez l’e-mail'));
+ __auth.rpc('admin_grant',{p_email:AD.em,p_days:AD.days,p_note:'app'}).then(function(u){toast(L3('فُعّل حتى ','Active until ','Actif jusqu’au ')+u);adminLoad()}).catch(function(e){if(e&&e.code==='net')toast(L3('البريد غير مسجّل أو خطأ في الاتصال','Unknown email or network error','E-mail inconnu ou erreur réseau'));else adminErr(e)})};
+ACT.adrevoke=function(){adminKeep();if(!AD.em)return toast(L3('اكتب البريد','Enter an email','Saisissez l’e-mail'));
+ __auth.rpc('admin_revoke',{p_email:AD.em}).then(function(){toast(L3('أُلغي الاشتراك','Plan cancelled','Abonnement annulé'));adminLoad()}).catch(adminErr)};
 /*ENDKEEP*/
 
 document.addEventListener('click',function(e){
@@ -4139,7 +4190,7 @@ function profSheet(){
  openSheet(head('Profile')+'<div class="pf"><div class="av2 pfa">'+(t.photo?'<img src="'+t.photo+'" alt="">':AVSVG)+'</div><div class="btns" style="justify-content:center"><button class="btn sm ghost" data-act="avgo">'+ico('cam',16)+' Change photo</button>'+(t.photo?'<button class="btn sm ghost" data-act="avdel">Remove photo</button>':'')+'</div></div>'+
   '<label class="f">Full name<input id="pf-n" value="'+esc(t.name||'')+'" autocomplete="off"></label><label class="f">School<input id="pf-s" value="'+esc(t.school||'')+'" autocomplete="off"></label>'+
   (window.__auth&&__auth.on()?'<div class="li"><span class="mut">Account</span><b dir="ltr">'+esc(__auth.email())+'</b></div>':'')+'<div class="li"><span class="mut">Subject</span><b>'+esc(SN(t.subject||''))+'</b></div><div class="li"><span class="mut">Levels</span><b>'+(lv.length?lv.map(function(l){return esc(lvShort(l))}).join(' · '):'—')+'</b></div><div class="li"><span class="mut">Main navigation</span><b>'+S.classes.length+'</b></div>'+
-  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Save</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">User guide</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">Subscription</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Privacy and terms</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Sign out</button>':''));
+  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Save</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">User guide</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">Subscription</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Privacy and terms</button>'+adminBtn()+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Sign out</button>':''));
 }
 function navHtml(on){
  var n=notes().length,b=function(act,t,ic,lab,cls,x){return '<button'+(cls?' class="'+cls+'"':'')+' data-act="'+act+'"'+(t?' data-t="'+t+'"':'')+'>'+ico(ic,24)+(x||'')+'<span>'+lab+'</span></button>'};
@@ -4669,6 +4720,7 @@ ACT.cloudload=async function(d,btn){
 };
 setTimeout(function(){try{
  if(!window.__auth||!__auth.cloudSave||!S.classes||!S.classes.length)return;
+ if(typeof isPro==='function'&&!isPro())return;
  if(cbAt().slice(0,10)===new Date().toISOString().slice(0,10))return;
  __auth.cloudSave({app:'dzprof',at:today(),data:S}).then(function(){cbAt(new Date().toISOString())}).catch(function(){});
 }catch(e){}},6000);
@@ -4682,17 +4734,24 @@ function planLoad(cb){
  __auth.plan().then(function(r){PLAN.loaded=true;PLAN.until=(r&&r.until)||'';PLAN.pro=!!(PLAN.until&&PLAN.until>=new Date().toISOString().slice(0,10));cb&&cb()}).catch(function(){PLAN.loaded=true;cb&&cb()});
 }
 function planSheet(){
- var cfg=planCfg(),pr=cfg.prices||{m:300,q:750,y:2000},pay=cfg.pay||{},cur=L3('د.ج','DZD','DA');
+ var cfg=planCfg(),pr=cfg.prices||{m:600,q:1500,y:4000},pay=cfg.pay||{},cur=L3('د.ج','DZD','DA');
  var st=PLAN.pro?L3('اشتراك نشط حتى ','Active until ','Actif jusqu’au ')+PLAN.until:L3('خطة مجانية','Free plan','Formule gratuite');
+ var li=function(x){return '<div class="li"><span>'+x+'</span><b>✓</b></div>'};
  var h=head(L3('الاشتراك','Subscription','Abonnement'))+
  '<div class="card" style="margin:0 0 12px"><b>'+esc(st)+'</b></div>'+
- '<h3 style="margin:8px 2px">'+L3('مجاني دائماً','Always free','Toujours gratuit')+'</h3>'+
- '<p class="mut" style="margin:0 0 12px">'+L3('الأقسام والتلاميذ والغياب والنقاط والجدول والدفتر اليومي والنسخ الاحتياطي، مع 3 استعمالات للذكاء يومياً.','Classes, students, attendance, grades, timetable, daily notebook and backups, plus 3 AI uses per day.','Classes, élèves, absences, notes, emploi du temps, cahier journal et sauvegardes, avec 3 usages de l’IA par jour.')+'</p>'+
- '<h3 style="margin:8px 2px">'+L3('الاشتراك المدفوع','Paid plan','Formule payante')+'</h3>'+
- '<p class="mut" style="margin:0 0 8px">'+L3('الذكاء حتى 40 مرة يومياً: المذكرات ومراجعة أوراق التلاميذ وغيرها.','Up to 40 AI uses per day: lesson plans, student paper review and more.','Jusqu’à 40 usages de l’IA par jour : fiches de préparation, revue des copies et plus.')+'</p>'+
+ '<h3 style="margin:8px 2px">'+L3('مجاني','Free','Gratuit')+'</h3>'+
+ '<p class="mut" style="margin:0 0 12px">'+L3('الأقسام والتلاميذ والغياب والنقاط والجدول والدفتر اليومي، مع استعمال واحد للذكاء يومياً.','Classes, students, attendance, grades, timetable and daily notebook, plus 1 AI use per day.','Classes, élèves, absences, notes, emploi du temps et cahier journal, avec 1 usage de l’IA par jour.')+'</p>'+
+ '<h3 style="margin:8px 2px">'+L3('الاشتراك المدفوع يضيف','Paid plan adds','La formule payante ajoute')+'</h3>'+
+ li(L3('الذكاء حتى 40 مرة يومياً (المذكرات والتمارين)','Up to 40 AI uses a day (lesson plans, exercises)','Jusqu’à 40 usages de l’IA par jour'))+
+ li(L3('مراجعة أوراق التلاميذ بالصورة','Student paper review from photos','Revue des copies par photo'))+
+ li(L3('استيراد وتعبئة ملف الرقمنة (xls / xlsx)','Import and fill the digital-platform file','Import et remplissage du fichier numérique'))+
+ li(L3('تحليل النتائج والإدخال السريع','Results analysis and quick entry','Analyse des résultats et saisie rapide'))+
+ li(L3('قراءة قوائم التلاميذ من الصور','Read student lists from photos','Lecture des listes d’élèves par photo'))+
+ li(L3('نسخ احتياطي سحابي تلقائي يومي واسترجاع','Daily automatic cloud backup and restore','Sauvegarde cloud quotidienne et restauration'))+
+ '<div style="height:8px"></div>'+
  '<div class="li"><span>'+L3('شهر','1 month','1 mois')+'</span><b>'+pr.m+' '+cur+'</b></div>'+
  '<div class="li"><span>'+L3('3 أشهر','3 months','3 mois')+'</span><b>'+pr.q+' '+cur+'</b></div>'+
- '<div class="li"><span>'+L3('سنة','1 year','1 an')+'</span><b>'+pr.y+' '+cur+'</b></div>';
+ '<div class="li"><span>'+L3('سنة (الأوفر)','1 year (best value)','1 an (le plus avantageux)')+'</span><b>'+pr.y+' '+cur+'</b></div>';
  var em=(window.__auth&&__auth.on&&__auth.on())?__auth.email():'';
  if(pay.baridi||pay.ccp||pay.wa){
   h+='<h3 style="margin:14px 2px 6px">'+L3('طريقة الدفع','How to pay','Comment payer')+'</h3><p class="mut" style="margin:0 0 8px">'+
@@ -4792,6 +4851,49 @@ setTimeout(function(){try{
  if($('#ov')&&!$('#ov').hidden)return;
  ACT.guide();
 }catch(e){}},2500);
+
+/* ---- paywall ---- */
+function isPro(){if(!window.__auth||!__auth.on||!__auth.on()||(__auth.preview&&__auth.preview()))return true;if(__auth.owner&&__auth.owner())return true;return PLAN.pro}
+function paywall(){planSheet();planLoad(function(){if($('#sheet')&&$('#sheet').textContent.indexOf(L3('الاشتراك الم','Paid plan','La formule payante'))>=0)planSheet()})}
+function gate(fn){return function(){var a=arguments,t=this;
+ if(PLAN.loaded||isPro()){if(isPro())return fn.apply(t,a);toast(L3('هذه الميزة ضمن الاشتراك المدفوع','This feature is part of the paid plan','Cette fonction fait partie de la formule payante'));return paywall()}
+ planLoad(function(){if(isPro())fn.apply(t,a);else{toast(L3('هذه الميزة ضمن الاشتراك المدفوع','This feature is part of the paid plan','Cette fonction fait partie de la formule payante'));paywall()}})}}
+setTimeout(function(){['review','dzimp','dzexp','dzan','qe','spcam','spgal','cloudsave','cloudload'].forEach(function(k){if(typeof ACT[k]==='function'&&!ACT[k].__g){var f=gate(ACT[k]);f.__g=1;ACT[k]=f}})},0);
+/* ---- owner panel ---- */
+var AD={q:'',days:30,st:null,rows:[],err:''};
+function adminBtn(){return (window.__auth&&__auth.owner&&__auth.owner())?'<button class="btn block" style="margin-top:10px" data-act="admin">'+L3('لوحة المشرف','Admin panel','Panneau admin')+'</button>':''}
+function adminDraw(){
+ var rows=AD.rows||[],t=AD.st||{};
+ var h=head(L3('لوحة المشرف','Admin panel','Panneau admin'));
+ if(AD.err)h+='<div class="card" style="margin:0 0 10px"><b>'+esc(AD.err)+'</b></div>';
+ h+='<div class="li"><span>'+L3('المستخدمون','Users','Utilisateurs')+'</span><b>'+(t.users==null?'…':t.users)+'</b></div>'+
+ '<div class="li"><span>'+L3('مشتركون نشطون','Active subscribers','Abonnés actifs')+'</span><b>'+(t.pro==null?'…':t.pro)+'</b></div>'+
+ '<div class="li"><span>'+L3('جدد هذا الأسبوع','New this week','Nouveaux (7 j)')+'</span><b>'+(t.new7==null?'…':t.new7)+'</b></div>'+
+ '<div class="li"><span>'+L3('ينتهي اشتراكهم خلال 7 أيام','Expiring in 7 days','Expirent sous 7 j')+'</span><b>'+(t.soon==null?'…':t.soon)+'</b></div>'+
+ '<h3 style="margin:14px 2px 6px">'+L3('تفعيل اشتراك','Activate a plan','Activer un abonnement')+'</h3>'+
+ '<label class="f"><input id="ad-em" type="email" dir="ltr" placeholder="email@example.com" value="'+esc(AD.em||'')+'"></label>'+
+ '<div class="btns" style="margin:8px 0">'+[[30,L3('شهر','1 mo','1 mois')],[90,L3('3 أشهر','3 mo','3 mois')],[365,L3('سنة','1 yr','1 an')]].map(function(a){return '<button class="btn sm '+(AD.days===a[0]?'':'ghost')+'" data-act="addays" data-d="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div>'+
+ '<button class="btn block" data-act="adgrant">'+L3('تفعيل / تمديد','Activate / extend','Activer / prolonger')+'</button>'+
+ '<button class="btn ghost block" style="margin-top:8px" data-act="adrevoke">'+L3('إلغاء الاشتراك','Cancel plan','Annuler')+'</button>'+
+ '<h3 style="margin:14px 2px 6px">'+L3('المستخدمون','Users','Utilisateurs')+'</h3>'+
+ '<label class="f"><input id="ad-q" type="search" dir="ltr" placeholder="'+L3('بحث بالبريد','Search email','Rechercher')+'" value="'+esc(AD.q)+'"></label>'+
+ '<button class="btn ghost block" style="margin:8px 0" data-act="adfind">'+L3('بحث','Search','Chercher')+'</button>';
+ rows.forEach(function(r){var on=r.until&&r.until>=new Date().toISOString().slice(0,10);
+  h+='<button class="li" data-act="adpick" data-e="'+esc(r.email)+'" style="width:100%;text-align:start"><span dir="ltr">'+esc(r.email)+'</span><b>'+(on?'✓ '+r.until:'—')+'</b></button>'});
+ if(!rows.length)h+='<p class="mut">'+L3('لا نتائج','No results','Aucun résultat')+'</p>';
+ openSheet(h);
+}
+function adminErr(e){AD.err=e&&e.code==='sql'?L3('شغّل ملف admin.sql في Supabase أولاً','Run admin.sql in Supabase first','Exécutez admin.sql dans Supabase'):L3('تعذّر الاتصال أو ليس لديك صلاحية','Network error or no permission','Erreur réseau ou accès refusé');adminDraw()}
+function adminLoad(){AD.err='';__auth.rpc('admin_stats').then(function(x){AD.st=x;adminDraw()}).catch(adminErr);__auth.rpc('admin_list',{p_q:AD.q}).then(function(r){AD.rows=r||[];adminDraw()}).catch(adminErr)}
+function adminKeep(){var e=$('#ad-em'),q=$('#ad-q');if(e)AD.em=e.value.trim();if(q)AD.q=q.value.trim()}
+ACT.admin=function(){if(!(window.__auth&&__auth.owner&&__auth.owner()))return;AD.st=null;AD.rows=[];adminDraw();adminLoad()};
+ACT.addays=function(d,b){adminKeep();AD.days=+b.getAttribute('data-d');adminDraw()};
+ACT.adpick=function(d,b){adminKeep();AD.em=b.getAttribute('data-e');adminDraw()};
+ACT.adfind=function(){adminKeep();adminLoad()};
+ACT.adgrant=function(){adminKeep();if(!AD.em)return toast(L3('اكتب البريد','Enter an email','Saisissez l’e-mail'));
+ __auth.rpc('admin_grant',{p_email:AD.em,p_days:AD.days,p_note:'app'}).then(function(u){toast(L3('فُعّل حتى ','Active until ','Actif jusqu’au ')+u);adminLoad()}).catch(function(e){if(e&&e.code==='net')toast(L3('البريد غير مسجّل أو خطأ في الاتصال','Unknown email or network error','E-mail inconnu ou erreur réseau'));else adminErr(e)})};
+ACT.adrevoke=function(){adminKeep();if(!AD.em)return toast(L3('اكتب البريد','Enter an email','Saisissez l’e-mail'));
+ __auth.rpc('admin_revoke',{p_email:AD.em}).then(function(){toast(L3('أُلغي الاشتراك','Plan cancelled','Abonnement annulé'));adminLoad()}).catch(adminErr)};
 /*ENDKEEP*/
 
 document.addEventListener('click',function(e){
@@ -6237,7 +6339,7 @@ function profSheet(){
  openSheet(head('Profil')+'<div class="pf"><div class="av2 pfa">'+(t.photo?'<img src="'+t.photo+'" alt="">':AVSVG)+'</div><div class="btns" style="justify-content:center"><button class="btn sm ghost" data-act="avgo">'+ico('cam',16)+' Changer la photo</button>'+(t.photo?'<button class="btn sm ghost" data-act="avdel">Supprimer la photo</button>':'')+'</div></div>'+
   '<label class="f">Nom et prénom<input id="pf-n" value="'+esc(t.name||'')+'" autocomplete="off"></label><label class="f">Établissement<input id="pf-s" value="'+esc(t.school||'')+'" autocomplete="off"></label>'+
   (window.__auth&&__auth.on()?'<div class="li"><span class="mut">Compte</span><b dir="ltr">'+esc(__auth.email())+'</b></div>':'')+'<div class="li"><span class="mut">Matière</span><b>'+esc(SN(t.subject||''))+'</b></div><div class="li"><span class="mut">Niveaux</span><b>'+(lv.length?lv.map(function(l){return esc(lvShort(l))}).join(' · '):'—')+'</b></div><div class="li"><span class="mut">Navigation principale</span><b>'+S.classes.length+'</b></div>'+
-  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Enregistrer</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">Guide d’utilisation</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">Abonnement</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Confidentialité et conditions</button>'+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Se déconnecter</button>':''));
+  '<button class="btn block" style="margin-top:14px" data-act="pfsave">Enregistrer</button>'+'<button class="btn block ghost" style="margin-top:10px" data-act="guide">Guide d’utilisation</button><button class="btn block ghost" style="margin-top:10px" data-act="plan">Abonnement</button><button class="btn block ghost" style="margin-top:10px" data-act="legal">Confidentialité et conditions</button>'+adminBtn()+(window.__auth&&__auth.on()?'<button class="btn block ghost" style="margin-top:10px" data-act="signout">Se déconnecter</button>':''));
 }
 function navHtml(on){
  var n=notes().length,b=function(act,t,ic,lab,cls,x){return '<button'+(cls?' class="'+cls+'"':'')+' data-act="'+act+'"'+(t?' data-t="'+t+'"':'')+'>'+ico(ic,24)+(x||'')+'<span>'+lab+'</span></button>'};
@@ -6767,6 +6869,7 @@ ACT.cloudload=async function(d,btn){
 };
 setTimeout(function(){try{
  if(!window.__auth||!__auth.cloudSave||!S.classes||!S.classes.length)return;
+ if(typeof isPro==='function'&&!isPro())return;
  if(cbAt().slice(0,10)===new Date().toISOString().slice(0,10))return;
  __auth.cloudSave({app:'dzprof',at:today(),data:S}).then(function(){cbAt(new Date().toISOString())}).catch(function(){});
 }catch(e){}},6000);
@@ -6780,17 +6883,24 @@ function planLoad(cb){
  __auth.plan().then(function(r){PLAN.loaded=true;PLAN.until=(r&&r.until)||'';PLAN.pro=!!(PLAN.until&&PLAN.until>=new Date().toISOString().slice(0,10));cb&&cb()}).catch(function(){PLAN.loaded=true;cb&&cb()});
 }
 function planSheet(){
- var cfg=planCfg(),pr=cfg.prices||{m:300,q:750,y:2000},pay=cfg.pay||{},cur=L3('د.ج','DZD','DA');
+ var cfg=planCfg(),pr=cfg.prices||{m:600,q:1500,y:4000},pay=cfg.pay||{},cur=L3('د.ج','DZD','DA');
  var st=PLAN.pro?L3('اشتراك نشط حتى ','Active until ','Actif jusqu’au ')+PLAN.until:L3('خطة مجانية','Free plan','Formule gratuite');
+ var li=function(x){return '<div class="li"><span>'+x+'</span><b>✓</b></div>'};
  var h=head(L3('الاشتراك','Subscription','Abonnement'))+
  '<div class="card" style="margin:0 0 12px"><b>'+esc(st)+'</b></div>'+
- '<h3 style="margin:8px 2px">'+L3('مجاني دائماً','Always free','Toujours gratuit')+'</h3>'+
- '<p class="mut" style="margin:0 0 12px">'+L3('الأقسام والتلاميذ والغياب والنقاط والجدول والدفتر اليومي والنسخ الاحتياطي، مع 3 استعمالات للذكاء يومياً.','Classes, students, attendance, grades, timetable, daily notebook and backups, plus 3 AI uses per day.','Classes, élèves, absences, notes, emploi du temps, cahier journal et sauvegardes, avec 3 usages de l’IA par jour.')+'</p>'+
- '<h3 style="margin:8px 2px">'+L3('الاشتراك المدفوع','Paid plan','Formule payante')+'</h3>'+
- '<p class="mut" style="margin:0 0 8px">'+L3('الذكاء حتى 40 مرة يومياً: المذكرات ومراجعة أوراق التلاميذ وغيرها.','Up to 40 AI uses per day: lesson plans, student paper review and more.','Jusqu’à 40 usages de l’IA par jour : fiches de préparation, revue des copies et plus.')+'</p>'+
+ '<h3 style="margin:8px 2px">'+L3('مجاني','Free','Gratuit')+'</h3>'+
+ '<p class="mut" style="margin:0 0 12px">'+L3('الأقسام والتلاميذ والغياب والنقاط والجدول والدفتر اليومي، مع استعمال واحد للذكاء يومياً.','Classes, students, attendance, grades, timetable and daily notebook, plus 1 AI use per day.','Classes, élèves, absences, notes, emploi du temps et cahier journal, avec 1 usage de l’IA par jour.')+'</p>'+
+ '<h3 style="margin:8px 2px">'+L3('الاشتراك المدفوع يضيف','Paid plan adds','La formule payante ajoute')+'</h3>'+
+ li(L3('الذكاء حتى 40 مرة يومياً (المذكرات والتمارين)','Up to 40 AI uses a day (lesson plans, exercises)','Jusqu’à 40 usages de l’IA par jour'))+
+ li(L3('مراجعة أوراق التلاميذ بالصورة','Student paper review from photos','Revue des copies par photo'))+
+ li(L3('استيراد وتعبئة ملف الرقمنة (xls / xlsx)','Import and fill the digital-platform file','Import et remplissage du fichier numérique'))+
+ li(L3('تحليل النتائج والإدخال السريع','Results analysis and quick entry','Analyse des résultats et saisie rapide'))+
+ li(L3('قراءة قوائم التلاميذ من الصور','Read student lists from photos','Lecture des listes d’élèves par photo'))+
+ li(L3('نسخ احتياطي سحابي تلقائي يومي واسترجاع','Daily automatic cloud backup and restore','Sauvegarde cloud quotidienne et restauration'))+
+ '<div style="height:8px"></div>'+
  '<div class="li"><span>'+L3('شهر','1 month','1 mois')+'</span><b>'+pr.m+' '+cur+'</b></div>'+
  '<div class="li"><span>'+L3('3 أشهر','3 months','3 mois')+'</span><b>'+pr.q+' '+cur+'</b></div>'+
- '<div class="li"><span>'+L3('سنة','1 year','1 an')+'</span><b>'+pr.y+' '+cur+'</b></div>';
+ '<div class="li"><span>'+L3('سنة (الأوفر)','1 year (best value)','1 an (le plus avantageux)')+'</span><b>'+pr.y+' '+cur+'</b></div>';
  var em=(window.__auth&&__auth.on&&__auth.on())?__auth.email():'';
  if(pay.baridi||pay.ccp||pay.wa){
   h+='<h3 style="margin:14px 2px 6px">'+L3('طريقة الدفع','How to pay','Comment payer')+'</h3><p class="mut" style="margin:0 0 8px">'+
@@ -6890,6 +7000,49 @@ setTimeout(function(){try{
  if($('#ov')&&!$('#ov').hidden)return;
  ACT.guide();
 }catch(e){}},2500);
+
+/* ---- paywall ---- */
+function isPro(){if(!window.__auth||!__auth.on||!__auth.on()||(__auth.preview&&__auth.preview()))return true;if(__auth.owner&&__auth.owner())return true;return PLAN.pro}
+function paywall(){planSheet();planLoad(function(){if($('#sheet')&&$('#sheet').textContent.indexOf(L3('الاشتراك الم','Paid plan','La formule payante'))>=0)planSheet()})}
+function gate(fn){return function(){var a=arguments,t=this;
+ if(PLAN.loaded||isPro()){if(isPro())return fn.apply(t,a);toast(L3('هذه الميزة ضمن الاشتراك المدفوع','This feature is part of the paid plan','Cette fonction fait partie de la formule payante'));return paywall()}
+ planLoad(function(){if(isPro())fn.apply(t,a);else{toast(L3('هذه الميزة ضمن الاشتراك المدفوع','This feature is part of the paid plan','Cette fonction fait partie de la formule payante'));paywall()}})}}
+setTimeout(function(){['review','dzimp','dzexp','dzan','qe','spcam','spgal','cloudsave','cloudload'].forEach(function(k){if(typeof ACT[k]==='function'&&!ACT[k].__g){var f=gate(ACT[k]);f.__g=1;ACT[k]=f}})},0);
+/* ---- owner panel ---- */
+var AD={q:'',days:30,st:null,rows:[],err:''};
+function adminBtn(){return (window.__auth&&__auth.owner&&__auth.owner())?'<button class="btn block" style="margin-top:10px" data-act="admin">'+L3('لوحة المشرف','Admin panel','Panneau admin')+'</button>':''}
+function adminDraw(){
+ var rows=AD.rows||[],t=AD.st||{};
+ var h=head(L3('لوحة المشرف','Admin panel','Panneau admin'));
+ if(AD.err)h+='<div class="card" style="margin:0 0 10px"><b>'+esc(AD.err)+'</b></div>';
+ h+='<div class="li"><span>'+L3('المستخدمون','Users','Utilisateurs')+'</span><b>'+(t.users==null?'…':t.users)+'</b></div>'+
+ '<div class="li"><span>'+L3('مشتركون نشطون','Active subscribers','Abonnés actifs')+'</span><b>'+(t.pro==null?'…':t.pro)+'</b></div>'+
+ '<div class="li"><span>'+L3('جدد هذا الأسبوع','New this week','Nouveaux (7 j)')+'</span><b>'+(t.new7==null?'…':t.new7)+'</b></div>'+
+ '<div class="li"><span>'+L3('ينتهي اشتراكهم خلال 7 أيام','Expiring in 7 days','Expirent sous 7 j')+'</span><b>'+(t.soon==null?'…':t.soon)+'</b></div>'+
+ '<h3 style="margin:14px 2px 6px">'+L3('تفعيل اشتراك','Activate a plan','Activer un abonnement')+'</h3>'+
+ '<label class="f"><input id="ad-em" type="email" dir="ltr" placeholder="email@example.com" value="'+esc(AD.em||'')+'"></label>'+
+ '<div class="btns" style="margin:8px 0">'+[[30,L3('شهر','1 mo','1 mois')],[90,L3('3 أشهر','3 mo','3 mois')],[365,L3('سنة','1 yr','1 an')]].map(function(a){return '<button class="btn sm '+(AD.days===a[0]?'':'ghost')+'" data-act="addays" data-d="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div>'+
+ '<button class="btn block" data-act="adgrant">'+L3('تفعيل / تمديد','Activate / extend','Activer / prolonger')+'</button>'+
+ '<button class="btn ghost block" style="margin-top:8px" data-act="adrevoke">'+L3('إلغاء الاشتراك','Cancel plan','Annuler')+'</button>'+
+ '<h3 style="margin:14px 2px 6px">'+L3('المستخدمون','Users','Utilisateurs')+'</h3>'+
+ '<label class="f"><input id="ad-q" type="search" dir="ltr" placeholder="'+L3('بحث بالبريد','Search email','Rechercher')+'" value="'+esc(AD.q)+'"></label>'+
+ '<button class="btn ghost block" style="margin:8px 0" data-act="adfind">'+L3('بحث','Search','Chercher')+'</button>';
+ rows.forEach(function(r){var on=r.until&&r.until>=new Date().toISOString().slice(0,10);
+  h+='<button class="li" data-act="adpick" data-e="'+esc(r.email)+'" style="width:100%;text-align:start"><span dir="ltr">'+esc(r.email)+'</span><b>'+(on?'✓ '+r.until:'—')+'</b></button>'});
+ if(!rows.length)h+='<p class="mut">'+L3('لا نتائج','No results','Aucun résultat')+'</p>';
+ openSheet(h);
+}
+function adminErr(e){AD.err=e&&e.code==='sql'?L3('شغّل ملف admin.sql في Supabase أولاً','Run admin.sql in Supabase first','Exécutez admin.sql dans Supabase'):L3('تعذّر الاتصال أو ليس لديك صلاحية','Network error or no permission','Erreur réseau ou accès refusé');adminDraw()}
+function adminLoad(){AD.err='';__auth.rpc('admin_stats').then(function(x){AD.st=x;adminDraw()}).catch(adminErr);__auth.rpc('admin_list',{p_q:AD.q}).then(function(r){AD.rows=r||[];adminDraw()}).catch(adminErr)}
+function adminKeep(){var e=$('#ad-em'),q=$('#ad-q');if(e)AD.em=e.value.trim();if(q)AD.q=q.value.trim()}
+ACT.admin=function(){if(!(window.__auth&&__auth.owner&&__auth.owner()))return;AD.st=null;AD.rows=[];adminDraw();adminLoad()};
+ACT.addays=function(d,b){adminKeep();AD.days=+b.getAttribute('data-d');adminDraw()};
+ACT.adpick=function(d,b){adminKeep();AD.em=b.getAttribute('data-e');adminDraw()};
+ACT.adfind=function(){adminKeep();adminLoad()};
+ACT.adgrant=function(){adminKeep();if(!AD.em)return toast(L3('اكتب البريد','Enter an email','Saisissez l’e-mail'));
+ __auth.rpc('admin_grant',{p_email:AD.em,p_days:AD.days,p_note:'app'}).then(function(u){toast(L3('فُعّل حتى ','Active until ','Actif jusqu’au ')+u);adminLoad()}).catch(function(e){if(e&&e.code==='net')toast(L3('البريد غير مسجّل أو خطأ في الاتصال','Unknown email or network error','E-mail inconnu ou erreur réseau'));else adminErr(e)})};
+ACT.adrevoke=function(){adminKeep();if(!AD.em)return toast(L3('اكتب البريد','Enter an email','Saisissez l’e-mail'));
+ __auth.rpc('admin_revoke',{p_email:AD.em}).then(function(){toast(L3('أُلغي الاشتراك','Plan cancelled','Abonnement annulé'));adminLoad()}).catch(adminErr)};
 /*ENDKEEP*/
 
 document.addEventListener('click',function(e){
@@ -6940,7 +7093,7 @@ initCloud();
 /* ===== DZ PROF · تسجيل الدخول (Firebase REST) ===== */
 (function(){
 'use strict';
-var CFG={"url": "https://jnaxswxnpzsdwuoxzonw.supabase.co", "key": "sb_publishable_Fqp2c8RMl5DEf_9jW7Q-Zw_jYgsHAZq", "owners": ["aladdinhamdi7@gmail.com"], "fn": "super-service", "pay": {"baridi": "00799999002072269891", "name": "HAMDI ALAA EDDINE", "wa": "+213669203569"}, "contact": "Aladdinhamdi7@gmail.com", "prices": {"m": 300, "q": 750, "y": 2000}};
+var CFG={"url": "https://jnaxswxnpzsdwuoxzonw.supabase.co", "key": "sb_publishable_Fqp2c8RMl5DEf_9jW7Q-Zw_jYgsHAZq", "owners": ["aladdinhamdi7@gmail.com"], "fn": "super-service", "pay": {"baridi": "00799999002072269891", "name": "HAMDI ALAA EDDINE", "wa": "+213669203569"}, "contact": "Aladdinhamdi7@gmail.com", "prices": {"m": 600, "q": 1500, "y": 4000}};
 var PREVIEW=!!(window.claude&&window.claude.use);
 var KS='dz-auth',KO='dz-owner',KM='dz-mock',KD='dafter-v1';
 var SUBJ=['اللغة العربية','الرياضيات','العلوم الفيزيائية والتكنولوجيا','علوم الطبيعة والحياة','التاريخ والجغرافيا','اللغة الإنجليزية','اللغة الفرنسية','الإعلام الآلي','التربية البدنية والرياضية','التربية التشكيلية','التربية الإسلامية','التربية المدنية','التربية الموسيقية','اللغة الأمازيغية'];
@@ -7038,6 +7191,10 @@ window.__auth={
   if(!cur||PREVIEW||!ready())return Promise.reject({code:'no'});
   return getTok().then(function(t){return fetch(CFG.url+'/rest/v1/user_backups?user_id=eq.'+cur.uid+'&select=data,updated_at',{headers:{'apikey':CFG.key,'Authorization':'Bearer '+t}}).then(function(r){if(!r.ok)throw {code:'net'};return r.json()}).then(function(a){return a&&a[0]||null})}).catch(function(e){throw e&&e.code?e:{code:'net'}})},
  cfg:function(){return CFG},
+ owner:function(){return !!(cur&&cur.owner)},
+ rpc:function(fn,args){
+  if(!cur||PREVIEW||!ready())return Promise.reject({code:'no'});
+  return getTok().then(function(t){return fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':CFG.key,'Authorization':'Bearer '+t},body:JSON.stringify(args||{})}).then(function(r){if(!r.ok)throw {code:r.status===404?'sql':'net'};return r.json()})}).catch(function(e){throw e&&e.code?e:{code:'net'}})},
  plan:function(){
   if(!cur||PREVIEW||!ready())return Promise.reject({code:'no'});
   return getTok().then(function(t){return fetch(CFG.url+'/rest/v1/subscriptions?user_id=eq.'+cur.uid+'&select=until',{headers:{'apikey':CFG.key,'Authorization':'Bearer '+t}}).then(function(r){if(!r.ok)throw {code:'net'};return r.json()}).then(function(x){return x&&x[0]||null})}).catch(function(e){throw e&&e.code?e:{code:'net'}})},
